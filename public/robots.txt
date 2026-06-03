@@ -1,0 +1,3 @@
+# Site not public for search yet — remove noindex and update robots when ready to launch
+User-agent: *
+Disallow: /

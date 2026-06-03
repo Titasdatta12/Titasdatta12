@@ -1,0 +1,269 @@
+/**
+ * Mobile polish — all public + admin pages (max-width 767px).
+ * 16px inputs prevent iOS Safari zoom-on-focus.
+ */
+
+@media (max-width: 767px) {
+  /* ── iOS: no zoom on input focus ───────────────────────────────── */
+  input,
+  textarea,
+  select,
+  .form-input,
+  .form-textarea,
+  .login-input,
+  .search-input,
+  .search-field-input,
+  .filter-dropdown-trigger {
+    font-size: 16px !important;
+  }
+
+  .login-input {
+    letter-spacing: 0;
+    text-align: left;
+    padding: 12px 14px;
+  }
+
+  .login-input-email {
+    font-size: 16px !important;
+  }
+
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .login-subtitle {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+
+  .filter-dropdown-trigger {
+    padding: 12px 14px;
+    min-height: 48px;
+  }
+
+  /* ── Branch / location cards (home + materials) ───────────────── */
+  .center-address {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    margin-bottom: 12px;
+  }
+
+  .center-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .center-card-header h3 {
+    line-height: 1.35;
+  }
+
+  .centers-grid--stack,
+  .materials-locations .centers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .materials-locations .centers-grid > .center-card,
+  .centers-grid--stack > .center-card {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+
+  .btn-center-maps {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  /* ── Home mentor portrait ─────────────────────────────────────── */
+  .home-page .mentor-photo-wrap {
+    max-width: 140px;
+  }
+
+  .home-page .mentor-photo-frame {
+    border-radius: 1rem;
+  }
+
+  /* ── Contact ──────────────────────────────────────────────────── */
+  .contact-quick-btns {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .contact-quick-btns .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .contact-form {
+    padding: 16px;
+  }
+
+  /* ── Materials ────────────────────────────────────────────────── */
+  .materials-locations {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .materials-locations .section-note {
+    margin-bottom: 14px;
+  }
+
+  .materials-trust-banner {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    box-sizing: border-box;
+  }
+
+  .materials-trust-banner p {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .material-card {
+    padding: 14px;
+  }
+
+  /* ── Schedule ───────────────────────────────────────────────────── */
+  .schedule-card {
+    padding: 14px 16px;
+  }
+
+  .schedule-branch-filter {
+    width: 100%;
+  }
+
+  .time-block {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  .schedule-footer {
+    padding: 20px 8px 16px;
+    text-align: center;
+  }
+
+  .schedule-footer-location {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+    margin-top: 8px !important;
+  }
+
+  .pill-group.schedule-branch-filter {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pill-group .pill {
+    flex: 1 1 auto;
+    min-width: calc(33% - 8px);
+    text-align: center;
+    padding: 10px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* ── Pay fees ───────────────────────────────────────────────────── */
+  .student-pay-card {
+    padding: 16px;
+  }
+
+  .student-pay-hint {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  /* ── Admin ──────────────────────────────────────────────────────── */
+  .admin-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-header h2 {
+    font-size: 1.15rem;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .admin-container {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tab-bar-scroll {
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* ── Modals ─────────────────────────────────────────────────────── */
+  .modal {
+    width: calc(100% - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: min(90dvh, 90vh);
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  /* ── Page headers ───────────────────────────────────────────────── */
+  .page-hero {
+    padding-bottom: 16px;
+  }
+
+  .page-hero h1 {
+    font-size: 1.35rem;
+  }
+
+  .page-hero p {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .main-content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

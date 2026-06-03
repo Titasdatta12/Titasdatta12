@@ -1,0 +1,16 @@
+---
+description: Use installed Cursor plugins for this coaching-center app (Firebase, Sentry, Stripe when added).
+alwaysApply: true
+---
+
+# Tuition app — MCP and plugins
+
+When working in this repo:
+
+- **Firebase** — Firestore, Auth, deploy, rules (`firebase.json`, `firestore.rules`)
+- **Sentry** — errors after `VITE_SENTRY_DSN` is set in `.env`; use Sentry plugin to triage prod issues
+- **Stripe** — only when adding Stripe billing; current payments are **Razorpay**
+- **Playwright MCP** — UI ship checks; CI mirrors `.github/workflows/playwright-*.yml`
+- **Firecrawl / Bright Data** — research only, not app runtime
+
+Do not add duplicate MCP entries in project `mcp.json` unless the user asks — user-level plugins in `~/.cursor/mcp.json` are enough.

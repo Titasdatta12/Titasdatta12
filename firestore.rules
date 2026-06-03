@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Public: weekly batch timetable
+    match /schedule/{docId} {
+      allow read: if true;
+      allow create, update, delete: if signedIn();
+    }
+
+    // Public: notes & assignments (link-based PDFs)
+    match /materials/{docId} {
+      allow read: if true;
+      allow create, update, delete: if signedIn();
+    }
+
+    // Admin only: students & fee records
+    match /students/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    match /fees/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    match /payment_links/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    match /razorpay_orders/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /notification_logs/{docId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // Contact form: anyone can submit; only admin reads
+    match /inquiries/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'phone', 'message', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 10
+        && request.resource.data.phone.size() <= 15
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if signedIn();
+    }
+  }
+}

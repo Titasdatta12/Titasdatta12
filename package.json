@@ -1,0 +1,29 @@
+{
+  "name": "coaching-center",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "npm run start --prefix server",
+    "demo:install": "npm install && npm install --prefix server",
+    "demo:local": "concurrently -k -n api,web -c blue,green \"npm run dev:api\" \"npm run dev\"",
+    "demo:urls": "node scripts/print-demo-urls.mjs",
+    "demo:tunnel": "npx --yes ngrok@latest http 3000",
+    "demo:ngrok": "npx --yes ngrok@latest http 8787",
+    "demo:webhook-url": "node scripts/print-ngrok-webhook-url.mjs",
+    "demo:full": "concurrently -k -n api,web,ngrok -c blue,green,magenta \"npm run dev:api\" \"npm run dev\" \"npx --yes ngrok@latest http 8787\"",
+    "seed:demo": "node scripts/seed-demo-students.mjs",
+    "branches:randomize": "node scripts/randomize-branches.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sentry/browser": "^9.17.0",
+    "firebase": "^11.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "vite": "^6.0.0"
+  }
+}

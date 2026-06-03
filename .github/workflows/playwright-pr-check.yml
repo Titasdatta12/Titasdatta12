@@ -1,0 +1,108 @@
+name: Playwright PR Check
+
+on:
+  pull_request:
+    branches: ["main", "master"]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "vite.config.*"
+      - "package.json"
+      - ".github/workflows/playwright-*.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: playwright-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright
+        run: npm install --no-save @playwright/test && npx playwright install --with-deps chromium
+
+      - name: Build and preview
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4173 > preview.log 2>&1 &
+
+      - name: Wait for app
+        run: npx --yes wait-on http://127.0.0.1:4173
+
+      - name: PR smoke flow
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { chromium } from "@playwright/test";
+
+          const outDir = "artifacts-pr";
+          fs.mkdirSync(outDir, { recursive: true });
+
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext({
+            viewport: { width: 1280, height: 800 },
+            recordVideo: { dir: outDir, size: { width: 1280, height: 720 } },
+          });
+          const page = await context.newPage();
+          const issues = [];
+
+          page.on("pageerror", (err) => issues.push(`pageerror: ${err.message}`));
+          page.on("console", (msg) => {
+            if (msg.type() === "error") issues.push(`console: ${msg.text()}`);
+          });
+          page.on("response", (res) => {
+            if (res.status() >= 400) issues.push(`http ${res.status()}: ${res.url()}`);
+          });
+
+          await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle", timeout: 60000 });
+          await page.screenshot({ path: path.join(outDir, "home-desktop.png"), fullPage: true });
+
+          const links = page.getByRole("link");
+          if (await links.count()) {
+            await links.first().click({ timeout: 8000 });
+            await page.waitForTimeout(1200);
+            await page.goBack({ waitUntil: "domcontentloaded" });
+          }
+
+          const buttons = page.getByRole("button");
+          if (await buttons.count()) {
+            await buttons.first().click({ timeout: 8000 });
+            await page.waitForTimeout(1200);
+          }
+
+          await page.screenshot({ path: path.join(outDir, "after-actions.png"), fullPage: true });
+          await context.close();
+          await browser.close();
+
+          const reportPath = path.join(outDir, "issues.txt");
+          fs.writeFileSync(reportPath, issues.join("\n"), "utf8");
+          if (issues.length) {
+            console.error("Detected UI/runtime issues:\n" + issues.slice(0, 30).join("\n"));
+            process.exit(1);
+          }
+          EOF
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-pr-check
+          path: |
+            artifacts-pr/**
+            preview.log
