@@ -2,17 +2,20 @@
 
 This folder was initialized as a git repo on 3 Jun 2026. Playwright CI workflows are in `.github/workflows/`.
 
-## One-time: connect to GitHub
+## GitHub remote (connected)
 
-1. Create a repo on GitHub (e.g. `tuition-app` or `coaching-center`) — **empty**, no README.
-2. In this folder:
+- **Remote:** `https://github.com/Titasdatta12/Titasdatta12.git`
+- **App code branch:** `tuition-app` (keeps your existing `main` on GitHub untouched)
 
 ```bat
 cd /d C:\Users\datta\OneDrive\Desktop\Prototype\tuition-app
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git branch -M main
-git push -u origin main
+git remote -v
+git push origin main:tuition-app
 ```
+
+To make tuition the default branch: GitHub → **Settings → General → Default branch** → `tuition-app`.
+
+Or merge into `main` only if you intend to replace old repo contents (back up first).
 
 3. [cursor.com/dashboard → Integrations](https://cursor.com/dashboard?tab=integrations) → GitHub → allow this repo.
 

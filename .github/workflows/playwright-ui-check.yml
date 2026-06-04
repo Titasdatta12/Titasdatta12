@@ -2,6 +2,16 @@ name: Playwright UI Check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [tuition-app]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "vite.config.*"
+      - "package.json"
+      - "scripts/playwright-ci-smoke.mjs"
+      - ".github/workflows/playwright-*.yml"
   schedule:
     - cron: "30 2 * * 1"
 
@@ -37,54 +47,8 @@ jobs:
       - name: Wait for app
         run: npx --yes wait-on http://127.0.0.1:4173
 
-      - name: Run Playwright walkthrough with video
-        run: |
-          node --input-type=module <<'EOF'
-          import fs from "node:fs";
-          import path from "node:path";
-          import { chromium } from "@playwright/test";
-
-          const outDir = "artifacts";
-          fs.mkdirSync(outDir, { recursive: true });
-
-          const browser = await chromium.launch({ headless: true });
-          const context = await browser.newContext({
-            viewport: { width: 390, height: 844 },
-            recordVideo: { dir: outDir, size: { width: 390, height: 844 } },
-          });
-          const page = await context.newPage();
-          const issues = [];
-
-          page.on("pageerror", (err) => issues.push(`pageerror: ${err.message}`));
-          page.on("console", (msg) => {
-            if (msg.type() === "error") issues.push(`console: ${msg.text()}`);
-          });
-          page.on("response", (res) => {
-            if (res.status() >= 400) issues.push(`http ${res.status()}: ${res.url()}`);
-          });
-
-          await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle", timeout: 60000 });
-          await page.screenshot({ path: path.join(outDir, "home-mobile.png"), fullPage: true });
-
-          const firstButton = page.getByRole("button").first();
-          if (await firstButton.count()) {
-            await firstButton.click({ timeout: 8000 });
-            await page.waitForTimeout(1200);
-          }
-
-          await page.mouse.wheel(0, 1400);
-          await page.waitForTimeout(1200);
-          await page.screenshot({ path: path.join(outDir, "after-scroll.png"), fullPage: true });
-
-          await context.close();
-          await browser.close();
-
-          fs.writeFileSync(path.join(outDir, "issues.txt"), issues.join("\n"), "utf8");
-          if (issues.length) {
-            console.error("UI issues found:\n" + issues.slice(0, 30).join("\n"));
-            process.exit(1);
-          }
-          EOF
+      - name: Run Playwright CI smoke
+        run: node scripts/playwright-ci-smoke.mjs
 
       - name: Upload Playwright artifacts
         uses: actions/upload-artifact@v4

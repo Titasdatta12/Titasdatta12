@@ -37,63 +37,17 @@ jobs:
       - name: Wait for app
         run: npx --yes wait-on http://127.0.0.1:4173
 
-      - name: Run mobile + desktop walkthroughs
-        run: |
-          node --input-type=module <<'EOF'
-          import fs from "node:fs";
-          import path from "node:path";
-          import { chromium } from "@playwright/test";
+      - name: Mobile smoke
+        env:
+          PLAYWRIGHT_OUT_DIR: artifacts-nightly-mobile
+          PLAYWRIGHT_VIEWPORT: mobile
+        run: node scripts/playwright-ci-smoke.mjs
 
-          const outDir = "artifacts-nightly";
-          fs.mkdirSync(outDir, { recursive: true });
-
-          const browser = await chromium.launch({ headless: true });
-          const issues = [];
-
-          async function runFlow(name, viewport) {
-            const context = await browser.newContext({
-              viewport,
-              recordVideo: { dir: outDir, size: { width: viewport.width, height: viewport.height } },
-            });
-            const page = await context.newPage();
-            page.on("pageerror", (err) => issues.push(`${name} pageerror: ${err.message}`));
-            page.on("console", (msg) => {
-              if (msg.type() === "error") issues.push(`${name} console: ${msg.text()}`);
-            });
-            page.on("response", (res) => {
-              if (res.status() >= 400) issues.push(`${name} http ${res.status()}: ${res.url()}`);
-            });
-            await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle", timeout: 60000 });
-            await page.screenshot({ path: path.join(outDir, `${name}-home.png`), fullPage: true });
-
-            const controls = page.locator("a,button,input,select,textarea");
-            const count = Math.min(await controls.count(), 8);
-            for (let i = 0; i < count; i++) {
-              const el = controls.nth(i);
-              try {
-                await el.scrollIntoViewIfNeeded({ timeout: 3000 });
-                await el.click({ timeout: 3000 });
-                await page.waitForTimeout(400);
-              } catch {}
-            }
-
-            await page.mouse.wheel(0, 1800);
-            await page.waitForTimeout(900);
-            await page.screenshot({ path: path.join(outDir, `${name}-after-flow.png`), fullPage: true });
-            await context.close();
-          }
-
-          await runFlow("desktop", { width: 1366, height: 768 });
-          await runFlow("mobile", { width: 390, height: 844 });
-
-          await browser.close();
-
-          fs.writeFileSync(path.join(outDir, "issues.txt"), issues.join("\n"), "utf8");
-          if (issues.length) {
-            console.error("Nightly issues found:\n" + issues.slice(0, 50).join("\n"));
-            process.exit(1);
-          }
-          EOF
+      - name: Desktop smoke
+        env:
+          PLAYWRIGHT_OUT_DIR: artifacts-nightly-desktop
+          PLAYWRIGHT_VIEWPORT: desktop
+        run: node scripts/playwright-ci-smoke.mjs
 
       - name: Upload nightly artifacts
         uses: actions/upload-artifact@v4
@@ -101,5 +55,5 @@ jobs:
         with:
           name: playwright-nightly-full
           path: |
-            artifacts-nightly/**
+            artifacts-nightly-*/
             preview.log
