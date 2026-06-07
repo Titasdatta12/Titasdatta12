@@ -1,6 +1,10 @@
-import { initSentry } from './lib/sentry.js';
+import { initSentry, testSentryInDev } from './lib/sentry.js';
 
 initSentry();
+
+if (import.meta.env.DEV) {
+  window.__testSentry = testSentryInDev;
+}
 
 import './style.css';
 import './mobile.css';

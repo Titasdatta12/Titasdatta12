@@ -14,6 +14,10 @@ VITE_APP_RELEASE=coaching-center@1.0.0
 
 3. `npm run build` && deploy — errors appear in Sentry dashboard.
 
+## Session Replay
+
+**On in production** when an error occurs (`replaysOnErrorSampleRate: 1.0`). Not every visit. Text/inputs masked. Dev: off.
+
 ## Optional: GitHub secret for CI
 
 Only if you add real Firebase + Sentry to Actions later — use repo **Settings → Secrets**.
