@@ -16,7 +16,9 @@
     "seed:demo": "node scripts/seed-demo-students.mjs",
     "branches:randomize": "node scripts/randomize-branches.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ship-check": "node scripts/ship-check.mjs",
+    "cloud-smoke": "node scripts/playwright-browserstack-smoke.mjs"
   },
   "dependencies": {
     "@sentry/browser": "^9.17.0",

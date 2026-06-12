@@ -1,0 +1,7 @@
+{
+  "hasSetup": true,
+  "hasLoading": false,
+  "hasError": false,
+  "hasApp": false,
+  "base": "http://127.0.0.1:4173"
+}

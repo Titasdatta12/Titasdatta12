@@ -1,0 +1,37 @@
+name: Playwright BrowserStack (real devices)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL to test
+        required: false
+        default: https://coaching-portal-13a10.web.app/
+
+jobs:
+  browserstack-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Playwright
+        run: npm install --no-save @playwright/test
+
+      - name: Run BrowserStack smoke
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          PLAYWRIGHT_BASE_URL: ${{ inputs.base_url }}
+        run: node scripts/playwright-browserstack-smoke.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browserstack-smoke
+          path: artifacts/browserstack/**
